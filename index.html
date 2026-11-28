@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meine Wohnung – Deutsch in 3D</title>
+<style>
+:root{--bg:#fffffff2;--fg:#1b1f23;--bd:#cfd6dd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1e2329f2;--fg:#eef1f4;--bd:#3d4650}}
+:root[data-theme=dark]{--bg:#1e2329f2;--fg:#eef1f4;--bd:#3d4650}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#bfdcf0;touch-action:none;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+canvas{display:block;width:100%;height:100%}
+.b{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:14px;cursor:pointer}
+.b.on{background:#2f6fed;color:#fff}
+#top{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;flex-wrap:wrap;padding:calc(6px + env(safe-area-inset-top,0px)) 6px 6px;z-index:5}
+#pg{display:flex;align-items:center;gap:6px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:13px}
+#pg i{display:block;width:70px;height:8px;background:var(--bd);border-radius:4px;overflow:hidden}
+#pg u{display:block;height:100%;background:#2a9d5c;width:0}
+#edit{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:6px;right:6px;display:flex;gap:6px;flex-wrap:wrap;z-index:5}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(100px + env(safe-area-inset-top,0px));background:#222c;color:#fff;padding:6px 12px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6;max-width:90vw;text-align:center}
+#card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(92vw,440px);background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;z-index:5;box-sizing:border-box;font-size:15px}
+#card p{margin:6px 0}#card .x{float:right}
+@media(pointer:coarse){#card{bottom:calc(150px + env(safe-area-inset-bottom,0px));font-size:14px}}
+#joy{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:#ffffff66;border:2px solid #fff;z-index:4;touch-action:none;display:none}
+#kn{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#2f6fedcc;pointer-events:none}
+#modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:9}
+.panel{background:var(--bg);color:var(--fg);width:min(94vw,580px);max-height:86vh;overflow:auto;border-radius:16px;padding:14px;box-sizing:border-box;touch-action:pan-y}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.chip{display:inline-block;margin:3px;padding:6px 10px;border-radius:14px;color:#fff;font-size:14px}
+.o{display:block;width:100%;margin:6px 0;text-align:left}
+.ok{background:#2a9d5c!important;color:#fff}.no{background:#d6336c!important;color:#fff}.ap{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}.ap ul{margin:6px 0;padding-left:18px}.ap .big{font-size:26px;font-weight:700;margin:4px 0}.ap .big span{font-size:13px;font-weight:400}#ort{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top,0px));width:min(94vw,460px);background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:14px;padding:10px;z-index:5;box-sizing:border-box;font-size:15px}#ort .g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#ort .x{float:right}textarea,input{-webkit-user-select:text;user-select:text}#ort{max-height:72vh;overflow:auto;touch-action:pan-y}@media(max-width:520px){#top .b{padding:9px 11px;font-size:16px}.t{display:none}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="top"><button class="b" id="bw">🏠<span class="t"> Wohnungen</span></button><button class="b" id="bm">☰<span class="t"> Menü</span></button><button class="b" id="bl">🏷<span class="t"> Beschriftungen</span></button><button class="b" id="be">✏<span class="t"> Möbel bearbeiten</span></button><div id="pg"><span id="pt"></span><i><u id="pb"></u></i></div></div>
+<div id="edit" hidden><button class="b" id="bs">💾 Speichern</button><button class="b" id="bz">↺ Zurücksetzen</button><button class="b" id="ba">✖ Abbrechen</button><button class="b" id="br">⟳ Drehen</button><button class="b" id="bv">⬆ Oben</button><button class="b" data-n="-1,0">←</button><button class="b" data-n="0,-1">↑</button><button class="b" data-n="0,1">↓</button><button class="b" data-n="1,0">→</button></div>
+<div id="toast"></div><div id="card" hidden></div><div id="ort" hidden></div>
+<div id="joy"><b id="kn"></b></div>
+<div id="modal" hidden><div class="panel" id="mc"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const S=(()=>{try{return[1,1.2,1.4][+localStorage.getItem("wo_a")||0]||1.2}catch(e){return 1.2}})(),PI=Math.PI,$=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const AC={der:"#2f6fed",die:"#d6336c",das:"#2a9d5c"},DAT={der:"dem",die:"der",das:"dem"},AKK={der:"den",die:"die",das:"das"};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const V={
+spuel:["die","Spülmaschine","Ein Gerät in der Küche, das schmutziges Geschirr automatisch sauber macht.","Ich stelle die Teller in die Spülmaschine."],
+tv:["der","Fernseher","Ein Gerät mit Bildschirm, auf dem man Filme und Nachrichten sieht.","Der Fernseher steht im Wohnzimmer."],
+kuehl:["der","Kühlschrank","Ein Gerät, in dem Essen und Getränke kalt bleiben.","Die Milch steht im Kühlschrank."],
+stuhl:["der","Stuhl","Ein Möbelstück mit vier Beinen und einer Lehne, auf dem eine Person sitzt.","Ich sitze auf dem Stuhl."],
+wasch:["die","Waschmaschine","Ein Gerät, das schmutzige Kleidung sauber macht.","Die Wäsche ist in der Waschmaschine."],
+sessel:["der","Sessel","Ein bequemer Stuhl mit Armlehnen für eine Person.","Mein Opa sitzt im Sessel."],
+tisch:["der","Tisch","Ein Möbelstück mit einer Platte, an dem man isst oder arbeitet.","Das Buch liegt auf dem Tisch."],
+sofa:["das","Sofa","Ein bequemes Möbelstück, auf dem mehrere Personen sitzen können.","Ich sitze auf dem Sofa."],
+teppich:["der","Teppich","Ein weicher Stoff, der auf dem Boden liegt.","Der Teppich liegt im Wohnzimmer."],
+schrank:["der","Schrank","Ein großes Möbelstück mit Türen für Kleidung.","Die Jacke hängt im Schrank."],
+lampe:["die","Lampe","Sie macht das Zimmer hell.","Die Lampe steht neben dem Sofa."],
+herd:["der","Herd","Ein Gerät in der Küche zum Kochen und Backen.","Die Suppe steht auf dem Herd."],
+regal:["das","Regal","Ein Möbelstück mit offenen Brettern für Bücher.","Die Bücher stehen im Regal."],
+schreib:["der","Schreibtisch","Ein Tisch zum Lesen, Schreiben und Lernen.","Ich mache meine Hausaufgaben am Schreibtisch."],
+bett:["das","Bett","Hier schläft man in der Nacht.","Ich liege im Bett."],
+kaffee:["die","Kaffeemaschine","Ein Gerät, das morgens heißen Kaffee kocht.","Ich mache Kaffee mit der Kaffeemaschine."],
+balkon:["der","Balkon","Ein kleiner Platz draußen vor der Wohnung.","Ich trinke Tee auf dem Balkon."],
+kueche:["die","Küche","Hier kocht und isst man.","Ich koche in der Küche."],
+bad:["das","Bad","Hier duscht man und wäscht sich.","Ich dusche im Bad."],
+toilette:["die","Toilette","Ein kleiner Raum mit einem WC.","Die Toilette ist neben dem Bad."],
+wohn:["das","Wohnzimmer","Hier sitzt man gemütlich und sieht fern.","Wir sehen im Wohnzimmer fern."],
+schlaf:["das","Schlafzimmer","Hier steht das Bett, und hier schläft man.","Ich schlafe im Schlafzimmer."],
+buch:["das","Buch","Man liest darin Geschichten oder lernt neue Wörter.","Das Buch liegt auf dem Tisch."],
+ball:["der","Ball","Rund und leicht; man wirft, fängt oder tritt ihn im Spiel.","Der Ball liegt unter dem Tisch."],
+tasse:["die","Tasse","Daraus trinkt man Tee oder Kaffee.","Die Tasse steht auf dem Tisch."],
+flasche:["die","Flasche","Darin sind Wasser, Saft oder Milch.","Die Flasche steht neben der Kaffeemaschine."],
+katze:["die","Katze","Ein kleines Haustier, das miaut.","Die Katze schläft unter dem Bett."],
+handy:["das","Handy","Damit kann man telefonieren, schreiben und Fotos machen.","Das Handy liegt auf dem Sofa."],
+schluessel:["der","Schlüssel","Damit öffnet man die Tür.","Der Schlüssel liegt neben der Lampe."],
+kissen:["das","Kissen","Weich und bequem; man legt es auf das Sofa oder das Bett.","Das Kissen liegt auf dem Sofa."],
+teller:["der","Teller","Davon isst man Suppe oder Nudeln.","Der Teller steht auf dem Tisch."],
+rucksack:["der","Rucksack","Eine Tasche für den Rücken, zum Beispiel für die Schule.","Der Rucksack steht neben dem Schreibtisch."],
+vase:["die","Vase","Darin stehen Blumen.","Die Vase steht auf dem Regal."]};
+const ORDER=Object.keys(V);
+// ---------- Szene ----------
+const cv=$("cv"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,matchMedia("(pointer:coarse)").matches?1.5:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();{const c=document.createElement("canvas");c.width=4;c.height=256;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,"#6fa8dc");g.addColorStop(1,"#e8f3fb");x.fillStyle=g;x.fillRect(0,0,4,256);scene.background=new THREE.CanvasTexture(c)}R.toneMappingExposure=1.1;
+const cam=new THREE.PerspectiveCamera(60,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a6a,.85));
+const sun=new THREE.DirectionalLight(0xfff3dd,.8);sun.position.set(11,20,4);sun.target.position.set(7*S,0,6*S);sun.castShadow=true;sun.shadow.mapSize.set(...(matchMedia("(pointer:coarse)").matches?[1024,1024]:[2048,2048]));
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:60});sun.shadow.bias=-.0005;scene.add(sun,sun.target);
+[[2.5,2.3,2.5],[8.5,2.3,3.5],[3,2.3,9.5],[7.7,2.3,9.5]].forEach(p=>{const l=new THREE.PointLight(0xffe2b0,.55,11);l.position.set(p[0]*S,p[1],p[2]*S);scene.add(l)});
+const mat=(c,r=.7,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function bx(g,w,h,d,c,x,y,z,r,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,r,m));o.position.set(x,y+h/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+function cy(g,rt,rb,h,c,x,y,z,r,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,20),mat(c,r,m));o.position.set(x,y+h/2,z);o.castShadow=true;g.add(o);return o}
+let HUE=30;const FL=[];function tex(t,w,d){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+ if(t=="p"){for(let i=0;i<8;i++){x.fillStyle=`hsl(${HUE},${45+i%3*5}%,${50+(i*7)%12}%)`;x.fillRect(0,i*32,256,31);x.fillStyle="rgba(0,0,0,.25)";for(let j=0;j<2;j++)x.fillRect((i*83+j*128)%256,i*32,2,32)}}
+ else if(t=="t"){x.fillStyle="#e9eef2";x.fillRect(0,0,256,256);x.strokeStyle="#aab5bf";x.lineWidth=4;for(let i=0;i<=256;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,256);x.moveTo(0,i);x.lineTo(256,i);x.stroke()}}
+ else{x.fillStyle="#a39e95";x.fillRect(0,0,256,256);for(let i=0;i<900;i++){x.fillStyle=`rgba(${60+i%80},${60+i%70},${55+i%60},.35)`;x.fillRect(i*37%256,i*91%256,3,3)}}
+ const T=new THREE.CanvasTexture(c);T.wrapS=T.wrapT=THREE.RepeatWrapping;T.repeat.set(w/2,d/2);T.anisotropy=4;return T}
+const ROOMS={};const ROOMS0={kueche:[0,0,5,5,"t"],flur:[0,5,5,7,"p"],wohn:[5,0,12,7,"p"],balkon:[12,0,14,7,"s"],schlaf:[0,7,6,12,"p"],bad:[6,7,9.5,12,"t"],toilette:[9.5,7,12,12,"t"]};for(const k in ROOMS0){const r=ROOMS0[k];ROOMS[k]=[r[0]*S,r[1]*S,r[2]*S,r[3]*S,r[4]]}
+function mp(x,z){let k=null;for(const q in ROOMS0){const r=ROOMS0[q];if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3]){k=q;break}}if(!k)return[x*S,z*S];const r=ROOMS0[k],m=(t,a,c)=>{const A=a*S,C=c*S;return t-a<1?A+t-a:c-t<1?C-(c-t):A+(t-a)*(C-A)/(c-a)};return[m(x,r[0],r[2]),m(z,r[1],r[3])]}
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(80,80),mat(0x8fb67a,1));gnd.rotation.x=-PI/2;gnd.position.set(7,-.03,6);gnd.receiveShadow=true;scene.add(gnd);
+for(const k in ROOMS){const [a,b,c,d,t]=ROOMS[k],f=new THREE.Mesh(new THREE.PlaneGeometry(c-a,d-b),new THREE.MeshStandardMaterial({map:tex(t,c-a,d-b),roughness:t=="t"?.35:.6}));f.rotation.x=-PI/2;f.position.set((a+c)/2,0,(b+d)/2);f.receiveShadow=true;scene.add(f);FL.push([f,t,c-a,d-b])}
+// ---------- Wände ----------
+const ST=[],WM=mat(0xf3efe8,.9),RM=mat(0x9aa5ad,.6,.3),SKM=mat(0xffffff,.5);
+const bb=(x,z,w,d,ry)=>{const c=Math.abs(Math.cos(ry)),s=Math.abs(Math.sin(ry)),hx=(w*c+d*s)/2,hz=(w*s+d*c)/2;return[x-hx,z-hz,x+hx,z+hz]};
+function wall(x1,z1,x2,z2,gaps=[],h=2.6){x1*=S;x2*=S;z1*=S;z2*=S;gaps=gaps.map(g=>g.map(v=>v*S));const hor=z1==z2;let p=(hor?x1:z1)-.1;const e=(hor?x2:z2)+.1;
+ [...gaps,[e,e]].forEach(([g1,g2])=>{if(g1>p){const L=g1-p,c=(p+g1)/2,w=hor?L:.2,d=hor?.2:L;const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),h<2?RM:WM);m.position.set(hor?c:x1,h/2,hor?z1:c);m.castShadow=m.receiveShadow=true;scene.add(m);if(h>2){const sk=new THREE.Mesh(new THREE.BoxGeometry(hor?L:.26,.12,hor?.26:L),SKM);sk.position.set(m.position.x,.06,m.position.z);scene.add(sk)}ST.push([m.position.x-w/2,m.position.z-d/2,m.position.x+w/2,m.position.z+d/2])}if(g2>g1&&h>2){const lt=new THREE.Mesh(new THREE.BoxGeometry(hor?g2-g1:.2,.5,hor?.2:g2-g1),WM);lt.position.set(hor?(g1+g2)/2:x1,2.35,hor?z1:(g1+g2)/2);scene.add(lt)}p=g2})}
+wall(0,0,12,0);wall(0,12,12,12);wall(0,0,0,12);wall(12,7,12,12);wall(12,0,12,7,[[2.5,4.5]]);
+wall(5,0,5,5,[[1.4,2.6]]);wall(0,5,5,5,[[1.5,2.7]]);wall(0,7,12,7,[[1,2.2],[6.6,7.8],[10.2,11.4]]);wall(6,7,6,12);wall(9.5,7,9.5,12);
+wall(12,0,14,0,[],1);wall(14,0,14,7,[],1);wall(12,7,14,7,[],1);
+// ---------- Modelle ----------
+const F={kuehl:[.7,.65,1.85],herd:[.6,.6,.95],spuel:[.6,.6,.9],kaffee:[.6,.6,1.25],tisch:[1.2,.8,.77],stuhl:[.45,.45,.95],sessel:[.8,.8,.95],sofa:[2,.9,.85],teppich:[3,2,.03],schrank:[1,.55,2],lampe:[.4,.4,1.85],regal:[1,.35,1.8],schreib:[1.2,.6,.76],bett:[1.6,2.1,.9],tv:[1.4,.4,1.2],wasch:[.6,.6,.85],buch:[.2,.28,.06],ball:[.22,.22,.22],tasse:[.13,.1,.1],flasche:[.08,.08,.31],katze:[.2,.6,.3],handy:[.08,.15,.02],schluessel:[.05,.12,.02],kissen:[.4,.4,.14],teller:[.24,.24,.03],rucksack:[.32,.2,.42],vase:[.14,.14,.4]};
+const legs=(g,w,d,h,c,t)=>[-1,1].forEach(a=>[-1,1].forEach(b=>bx(g,t,h,t,c,a*w,0,b*d)));
+const M={
+kuehl:g=>{bx(g,.7,1.85,.65,0xf1f3f5,0,0,0,.3,.3);bx(g,.66,.015,.02,0x9aa0a6,0,1.25,.33);bx(g,.03,.55,.03,0x8c9299,.26,1.3,.35,.3,.8);bx(g,.03,.8,.03,0x8c9299,.26,.3,.35,.3,.8)},
+herd:g=>{bx(g,.6,.9,.6,0xdedede,0,0,0,.4,.3);bx(g,.6,.03,.6,0x1c1c1c,0,.9,0,.3);[-1,1].forEach(a=>[-1,1].forEach(b=>cy(g,.1,.1,.015,0x555555,a*.14,.93,b*.14)));bx(g,.5,.4,.02,0x2a2a2a,0,.15,.31,.2);bx(g,.45,.025,.03,0xbbbbbb,0,.62,.33,.3,.8)},
+spuel:g=>{bx(g,.6,.9,.6,0xb9bfc5,0,0,0,.3,.6);bx(g,.56,.08,.02,0x2d2d2d,0,.76,.31);bx(g,.4,.03,.04,0x888888,0,.66,.33,.3,.8)},
+kaffee:g=>{bx(g,.6,.9,.6,0xeee4d3,0,0,0,.6);bx(g,.6,.03,.6,0x6b5a45,0,.9,0);bx(g,.26,.04,.28,0x1d1d1d,0,.93,0);bx(g,.26,.3,.08,0x1d1d1d,0,.93,-.1);bx(g,.26,.07,.28,0x1d1d1d,0,1.19,0);cy(g,.07,.07,.17,0xaed6ea,0,.97,.05,.1)},
+tisch:g=>{bx(g,1.2,.05,.8,0xb98a5a,0,.72,0,.6);legs(g,.54,.34,.72,0x8a6a4a,.06)},
+stuhl:g=>{bx(g,.42,.04,.42,0xc89c6b,0,.45,0);bx(g,.42,.5,.04,0xc89c6b,0,.49,-.2);legs(g,.18,.18,.45,0x8a6a4a,.04)},
+sessel:g=>{bx(g,.8,.3,.8,0x5b7a99,0,.08,0,.9);bx(g,.62,.14,.6,0x6f8fb0,0,.38,.06,.9);bx(g,.8,.55,.2,0x5b7a99,0,.38,-.3,.9);[-1,1].forEach(a=>bx(g,.14,.3,.7,0x5b7a99,a*.33,.38,.04,.9))},
+sofa:g=>{bx(g,2,.4,.9,0x7a8f7a,0,.08,0,.9);bx(g,2,.45,.22,0x7a8f7a,0,.4,-.34,.9);[-1,1].forEach(a=>{bx(g,.2,.3,.9,0x6c826c,a*.9,.4,0,.9);bx(g,.85,.14,.62,0x8ea48e,a*.45,.48,.08,.95)})},
+teppich:g=>{bx(g,3,.02,2,0xb85c4a,0,0,0,1);bx(g,2.7,.025,1.7,0xd9a77e,0,0,0,1)},
+schrank:g=>{bx(g,1,2,.55,0xd8c3a5,0,0,0,.6);bx(g,.01,1.9,.01,0x6b5338,0,.05,.28);bx(g,.03,.2,.03,0x6b5338,-.06,.9,.3,.3,.8);bx(g,.03,.2,.03,0x6b5338,.06,.9,.3,.3,.8)},
+lampe:g=>{cy(g,.18,.2,.03,0x333333,0,0,0);cy(g,.02,.02,1.5,0x444444,0,.03,0,.4,.8);const s=cy(g,.14,.24,.3,0xfff1c4,0,1.5,0,.9);s.material.emissive.setHex(0x8a7a30);s.userData.e=0x8a7a30},
+regal:g=>{[-1,1].forEach(a=>bx(g,.03,1.8,.35,0x8a6a4a,a*.485,0,0));bx(g,1,1.8,.02,0x7a5a3a,0,0,-.17);const C=[0xc0392b,0x2e86c1,0x27ae60,0xf1c40f,0x8e44ad];for(let i=0;i<5;i++){const y=.04+i*.42;bx(g,.96,.03,.33,0x8a6a4a,0,y,0);if(i==0||i==3)for(let j=0;j<5;j++)bx(g,.08,.25+((i*7+j*3)%3)*.04,.22,C[(i+j)%5],-.36+j*.17,y+.03,0)}},
+schreib:g=>{bx(g,1.2,.04,.6,0xe2d3b8,0,.72,0,.6);bx(g,.04,.72,.5,0xc9b896,-.56,0,0);bx(g,.35,.72,.5,0xd0bd9c,.4,0,0);bx(g,.32,.015,.22,0x555555,-.2,.76,.05,.4,.5);bx(g,.32,.22,.01,0x222222,-.2,.77,-.07,.3,.5);bx(g,.1,.04,.14,0xc0392b,.15,.76,.1)},
+bett:g=>{bx(g,1.6,.12,2.1,0x8a5f3c,0,.28,0);[-1,1].forEach(a=>[-1,1].forEach(b=>bx(g,.08,.28,.08,0x6b4a2e,a*.76,0,b*1.0)));bx(g,1.5,.2,2,0xf3f3f3,0,.4,.02,1);bx(g,1.52,.22,1.2,0x4a6fa5,0,.4,.4,1);[-1,1].forEach(a=>bx(g,.6,.12,.35,0xffffff,a*.35,.6,-.75,1));bx(g,1.6,1.0,.08,0x6b4a2e,0,0,-1.05)},
+tv:g=>{bx(g,1.4,.45,.4,0x5a4632,0,0,0,.6);bx(g,.3,.05,.15,0x222222,0,.45,0);bx(g,1.14,.69,.03,0x080808,0,.5,0);bx(g,1.08,.63,.03,0x111a24,0,.53,.02,.1,.4)},
+wasch:g=>{bx(g,.6,.9,.6,0xf6f6f6,0,0,0,.3);bx(g,.5,.08,.02,0xcccccc,0,.76,.31);const d=cy(g,.2,.2,.04,0x8fb0c8,0,.28,.31,.1,.5);d.rotation.x=PI/2;d.position.y=.4},
+buch:g=>{bx(g,.2,.012,.28,0xc0392b,0,0,0,.8);bx(g,.18,.03,.26,0xf5efe0,.005,.012,0,1);bx(g,.2,.012,.28,0xc0392b,0,.042,0,.8)},
+ball:g=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),mat(0xe67e22,.5));s.position.y=.11;s.castShadow=true;g.add(s)},
+tasse:g=>{cy(g,.045,.04,.09,0xffffff,0,0,0,.4);bx(g,.02,.05,.012,0xffffff,.06,.025,0)},
+flasche:g=>{cy(g,.04,.04,.2,0x6fb7d6,0,0,0,.2,.1);cy(g,.017,.025,.08,0x6fb7d6,0,.2,0,.2,.1);cy(g,.02,.02,.025,0x2f6f9f,0,.28,0)},
+katze:g=>{bx(g,.16,.15,.34,0x8c8c8c,0,.04,0,.9);const h=new THREE.Mesh(new THREE.SphereGeometry(.08,12,10),mat(0x8c8c8c,.9));h.position.set(0,.22,.2);h.castShadow=true;g.add(h);[-1,1].forEach(a=>bx(g,.03,.05,.03,0x6e6e6e,a*.045,.27,.2));bx(g,.03,.03,.22,0x6e6e6e,0,.12,-.27)},
+handy:g=>{bx(g,.07,.01,.14,0x111111,0,0,0,.3,.5);bx(g,.06,.003,.12,0x2c4a6e,0,.01,0,.1,.5)},
+schluessel:g=>{bx(g,.02,.004,.09,0xc9b037,0,0,0,.3,.9);cy(g,.025,.025,.005,0xc9b037,0,0,.06,.3,.9)},
+kissen:g=>{bx(g,.4,.12,.4,0xd9534f,0,0,0,1)},
+teller:g=>{cy(g,.12,.1,.02,0xffffff,0,0,0,.3)},
+rucksack:g=>{bx(g,.3,.4,.18,0x2c6fbb,0,0,0,.8);bx(g,.22,.2,.04,0x1d4c85,0,.05,.11,.8)},
+vase:g=>{cy(g,.05,.06,.2,0x4f9da6,0,0,0,.3);cy(g,.004,.004,.1,0x2f8f4e,0,.2,0);[[0,.3,0],[.04,.32,.02],[-.04,.29,-.02]].forEach(([a,b,c])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),mat(0xe84a5f));s.position.set(a,b,c);g.add(s)})}};
+const SMK={buch:1,ball:1,tasse:1,flasche:1,katze:1,handy:1,schluessel:1,kissen:1,teller:1,rucksack:1,vase:1},TOP={tisch:.77,schreib:.76,kaffee:.93,herd:.93,spuel:.9,wasch:.85,kuehl:1.85,schrank:2,regal:1.8,sofa:.62,sessel:.52,bett:.62,stuhl:.47,teppich:.03,tv:.45},UNDER=["tisch","schreib","bett","stuhl"],PRE=["auf","unter","neben","vor","hinter","in"],VB={buch:"liegt",ball:"liegt",tasse:"steht",flasche:"steht",katze:"sitzt",handy:"liegt",schluessel:"liegt",kissen:"liegt",teller:"steht",rucksack:"steht",vase:"steht"};let LV=1;
+const D2={
+tub:g=>{bx(g,1.7,.5,.75,0xffffff,0,0,0,.2);bx(g,1.5,.02,.6,0xbfe3f5,0,.5,0,.1)},
+sink:g=>{bx(g,.6,.8,.5,0xe9e9e9,0,0,0);bx(g,.5,.05,.4,0xffffff,0,.8,0,.1);bx(g,.03,.2,.03,0x999999,0,.85,-.15,.3,.9);bx(g,.5,.6,.02,0xcfe8f7,0,1.2,-.24,.1,.8)},
+toilet:g=>{bx(g,.38,.4,.5,0xffffff,0,0,.05,.2);bx(g,.4,.7,.18,0xffffff,0,0,-.3,.2);bx(g,.36,.03,.44,0xf4f4f4,0,.4,.07,.2)}};
+[["tub",7.2,11.5,1.7,.75,0],["sink",9,7.4,.6,.5,0],["toilet",11,11.5,.4,.7,PI],["toilet",6.5,9.5,.4,.7,PI/2]].forEach(([k,x0,z0,w,d,ry])=>{const [x,z]=mp(x0,z0);const g=new THREE.Group();D2[k](g);g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);ST.push(bb(x,z,w,d,ry))});
+function win(x,y,z,ry){const g=new THREE.Group(),gl=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.2),new THREE.MeshBasicMaterial({color:0xcfe8ff}));g.add(gl);[[0,.62,1.4,.06],[0,-.62,1.4,.06],[-.68,0,.06,1.3],[.68,0,.06,1.3],[0,0,.04,1.2],[0,0,1.3,.04]].forEach(([a,b,w,h])=>{const f=new THREE.Mesh(new THREE.BoxGeometry(w,h,.06),mat(0xffffff,.5));f.position.set(a,b,.02);g.add(f)});g.position.set(x,y,z);g.rotation.y=ry;scene.add(g)}
+win(mp(4.3,1)[0],1.5,.11,0);win(mp(10.7,1)[0],1.5,.11,0);win(mp(2.2,11)[0],1.5,12*S-.11,PI);win(.11,1.5,mp(1,11)[1],PI/2);win(.11,1.5,mp(1,3)[1],PI/2);
+function plant(x,z){const g=new THREE.Group();cy(g,.2,.15,.3,0xb5651d,0,0,0,.8);[[0,.55,0,.3],[.12,.8,.05,.22],[-.1,.75,-.08,.25]].forEach(([a,b,c,r])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat(0x2f8f4e,.9));s.position.set(a,b,c);s.castShadow=true;g.add(s)});g.position.set(x,0,z);scene.add(g);ST.push(bb(x,z,.45,.45,0))}
+plant(...mp(13.3,5.9));plant(...mp(11.55,6.4));
+function pic(x,y,z,ry,c){const g=new THREE.Group();bx(g,1,.7,.04,0x3b2a20,0,0,0);bx(g,.88,.58,.045,c,0,.06,.002);g.position.set(x,y,z);g.rotation.y=ry;scene.add(g)}
+pic(mp(8.8,6)[0],1.3,7*S-.11,PI,0x6fa3c7);pic(mp(4.7,10)[0],1.4,12*S-.11,PI,0xe0a458);
+// ---------- Beschriftungen ----------
+const LB=[];
+function lab(k,sc){const [a,w]=V[k],t=a+" "+w,c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");let f=52;x.font=`bold ${f}px system-ui,Arial`;while(x.measureText(t).width>440&&f>20){f-=2;x.font=`bold ${f}px system-ui,Arial`}
+ const tw=x.measureText(t).width+44;x.fillStyle=AC[a];x.beginPath();x.roundRect?x.roundRect(256-tw/2,24,tw,80,40):x.rect(256-tw/2,24,tw,80);x.fill();x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.fillText(t,256,66);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(1.6*sc,.4*sc,1);s.renderOrder=10;LB.push(s);return s}
+const RS=[];
+for(const k of["kueche","wohn","balkon","schlaf","bad","toilette"]){const r=ROOMS[k],s=lab(k,1.5);s.position.set((r[0]+r[2])/2,2.2,(r[1]+r[3])/2);s.userData.k=k;scene.add(s);RS.push(s)}
+for(const [x0,z0] of [[11,11.5],[6.5,9.5]]){const [x,z]=mp(x0,z0),s=lab("toilette",.8);s.position.set(x,1.1,z);s.userData.k="toilette";scene.add(s);RS.push(s)}
+// ---------- Möbel ----------
+const DEF=[["kuehl",.55,.5,0],["herd",1.4,.4,0],["spuel",2,.4,0],["kaffee",2.6,.4,0],["tisch",3.3,3.2,0],["stuhl",2.4,3.2,PI/2],["tv",8.6,.3,0],["sofa",8.8,5.8,PI],["teppich",8.8,3.4,0],["sessel",6.4,3.2,PI/2],["lampe",10.5,5.4,0],["regal",11.65,2,-PI/2],["schreib",3.4,7.45,0],["stuhl",3.4,8.3,PI],["schrank",.45,9.3,PI/2],["bett",4.7,10.8,PI],["wasch",8.9,11.5,PI],["buch",3,3.2,0],["tasse",3.6,3.3,0],["flasche",2,.4,0],["ball",7,5,0],["katze",9.2,3.4,0],["handy",9.2,5.9,0],["kissen",8.3,5.9,0],["teller",3.45,3,0],["rucksack",4.5,7.7,0],["vase",11.65,1.7,0],["schluessel",10,5.2,0]];
+DEF.forEach(d=>{const p=mp(d[1],d[2]);d[1]=p[0];d[2]=p[1]});
+const IT=DEF.map(([k,x,z,ry])=>{const g=new THREE.Group();M[k](g);const [w,d,h]=F[k],l=lab(k,SMK[k]?.75:1);l.position.y=h+.3;g.add(l);const it={k,g,w,d,h,x,z,ry,sm:!!SMK[k],y:0};g.traverse(o=>o.userData.it=it);scene.add(g);return it});
+const PICK=[...IT.map(i=>i.g),...RS];const AR=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,12),new THREE.MeshBasicMaterial({color:0xffd400,depthTest:false}));AR.rotation.x=PI;AR.visible=false;AR.renderOrder=11;scene.add(AR);
+function surf(x,z){let best=0,f=null;IT.forEach(o=>{if(!o.sm&&o.bb&&TOP[o.k]!==undefined&&x>=o.bb[0]&&x<=o.bb[2]&&z>=o.bb[1]&&z<=o.bb[3]&&TOP[o.k]>best){best=TOP[o.k];f=o}});return[best,f]}
+function place(it,x,z,ry,y){it.x=x;it.z=z;it.ry=ry;it.bb=bb(x,z,it.w,it.d,ry);if(it.sm)it.y=y!=null?y:surf(x,z)[0];it.g.position.set(x,it.y,z);it.g.rotation.y=ry}
+const roomAt=(x,z)=>{for(const k in ROOMS){const r=ROOMS[k];if(x>=r[0]&&x<r[2]&&z>=r[1]&&z<r[3])return k}return null};
+const ov=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+function valid(it,x,z,ry,y){if(!roomAt(x,z))return false;const b=bb(x,z,it.w,it.d,ry);if(ST.some(s=>ov(b,s)))return false;if(it.sm)return y>0||!IT.some(o=>!o.sm&&o.k!="teppich"&&!UNDER.includes(o.k)&&ov(b,o.bb));return !IT.some(o=>o!==it&&!o.sm&&o.k!="teppich"&&it.k!="teppich"&&ov(b,o.bb))}
+function tryPlace(it,x,z,ry){x=Math.round(x*100)/100;z=Math.round(z*100)/100;let y;if(it.sm){const f=LV==2&&IT.find(o=>o.k=="regal"&&inb(o,x,z));y=f?(it.y>.7?.91:.49):LV?surf(x,z)[0]:0}if(valid(it,x,z,ry,y)){const dx=x-it.x,dz=z-it.z,ob=it.sm?[]:IT.filter(o=>o.sm&&o.y>0&&o.x>=it.bb[0]&&o.x<=it.bb[2]&&o.z>=it.bb[1]&&o.z<=it.bb[3]);place(it,x,z,ry,y);ob.forEach(o=>place(o,o.x+dx,o.z+dz,o.ry));return true}return false}
+const lay=()=>IT.map(i=>[i.x,i.z,i.ry,i.y]),apply=l=>l.forEach((a,n)=>place(IT[n],...a));
+apply(DEF.map(d=>[d[1],d[2],d[3]]));
+try{const s=JSON.parse(ls.get("wo_l")||"null");if(s&&s.length==IT.length&&s.every((a,n)=>valid(IT[n],a[0],a[1],a[2])||true))apply(s)}catch(e){}
+function hl(it,on){it&&it.g.traverse(o=>{if(o.isMesh)o.material.emissive.setHex(on?0x335599:(o.userData.e||0))})}
+// ---------- Spieler ----------
+const pl=new THREE.Group(),LG=[];bx(pl,.34,.6,.22,0xe8744f,0,.45,0);
+const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12),mat(0xf2c9a0));hd.position.y=1.2;hd.castShadow=true;pl.add(hd);bx(pl,.05,.05,.08,0xd9a07a,0,1.16,.15);bx(pl,.3,.08,.2,0x3b2a20,0,1.3,-.02);
+[-1,1].forEach(a=>{const l=new THREE.Group();l.position.set(a*.09,.45,0);bx(l,.12,.45,.14,0x2b3a55,0,-.45,0);pl.add(l);LG.push(l)});scene.add(pl);
+const P={x:2.5*S,z:6*S,f:PI/2};let tf=P.f,yaw=-PI/2,pitch=.75,dist=4.5,walk=0;
+const SP=2.6,boxes=()=>ST.concat(IT.filter(i=>i.k!="teppich"&&!i.sm).map(i=>i.bb));
+function hit(x,z){for(const b of boxes()){const cx=Math.max(b[0],Math.min(x,b[2])),cz=Math.max(b[1],Math.min(z,b[3]));if((x-cx)**2+(z-cz)**2<.078)return true}return false}
+const dstTo=(it)=>{const b=it.bb,cx=Math.max(b[0],Math.min(P.x,b[2])),cz=Math.max(b[1],Math.min(P.z,b[3]));return Math.hypot(P.x-cx,P.z-cz)};
+// ---------- Eingabe ----------
+const K={},joy={x:0,y:0};
+addEventListener("keydown",e=>{if(["INPUT","TEXTAREA"].includes(e.target.tagName))return;K[e.key.toLowerCase()]=1;if(e.key.toLowerCase()=="r"&&edit)rot()});addEventListener("keyup",e=>K[e.key.toLowerCase()]=0);
+cv.addEventListener("wheel",e=>{dist=Math.max(2.5,Math.min(8,dist+e.deltaY*.004))},{passive:true});
+const J=$("joy"),KN=$("kn");let jid=null;
+if(navigator.maxTouchPoints>0||"ontouchstart" in window)J.style.display="block";
+const jm=e=>{const r=J.getBoundingClientRect();let dx=e.clientX-r.left-60,dy=e.clientY-r.top-60;const l=Math.hypot(dx,dy);if(l>50){dx*=50/l;dy*=50/l}joy.x=dx/50;joy.y=dy/50;KN.style.transform=`translate(${dx}px,${dy}px)`};
+J.onpointerdown=e=>{jid=e.pointerId;J.setPointerCapture(jid);jm(e)};J.onpointermove=e=>{if(e.pointerId==jid)jm(e)};
+J.onpointerup=J.onpointercancel=()=>{jid=null;joy.x=joy.y=0;KN.style.transform=""};
+const rc=new THREE.Raycaster(),PL=new THREE.Plane(new THREE.Vector3(0,1,0),0),v3=new THREE.Vector3();
+const ray=e=>rc.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),cam);
+const gp=e=>{ray(e);return rc.ray.intersectPlane(PL,v3)};
+function pick(e){ray(e);for(const h of rc.intersectObjects(PICK,true)){const u=h.object.userData;if(u.it)return{it:u.it};if(u.k)return{k:u.k}}return null}
+let pd=null,drag=null,edit=false,selIt=null,snap=null,pin=null,pinT=0,hot=null;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pd={lx:e.clientX,ly:e.clientY,mv:0};drag=null;
+ if(edit||TK){const h=pick(e);if(h&&h.it&&(edit||h.it.sm)){hl(selIt,0);selIt=h.it;hl(selIt,1);PL.constant=-(h.it.y||0);const p=gp(e);if(p)drag={it:h.it,ox:h.it.x-p.x,oz:h.it.z-p.z}}}};
+cv.onpointermove=e=>{if(!pd)return;const dx=e.clientX-pd.lx,dy=e.clientY-pd.ly;pd.lx=e.clientX;pd.ly=e.clientY;pd.mv+=Math.abs(dx)+Math.abs(dy);
+ if(drag){const p=gp(e);if(p){const nx=p.x+drag.ox,nz=p.z+drag.oz,it=drag.it;tryPlace(it,nx,nz,it.ry)||tryPlace(it,nx,it.z,it.ry)||tryPlace(it,it.x,nz,it.ry)}}
+ else{yaw-=dx*.006;pitch=Math.max(.2,Math.min(1.3,pitch+dy*.006))}};
+cv.onpointerup=e=>{if(pd&&pd.mv<8&&!drag&&!edit&&!TK&&!HIDE){const h=pick(e);if(h){if(h.it){disc(h.it.k);show(h.it.k,h.it);pin=h.it;pinT=performance.now()+2000}else{disc(h.k);show(h.k)}}}if(TK&&drag)tkCheck();pd=null;drag=null;PL.constant=0};
+// ---------- Lernen ----------
+const DS=new Set((()=>{try{return JSON.parse(ls.get("wo_d")||"[]")}catch(e){return[]}})());let pts=+ls.get("wo_p")||0;
+function prog(){$("pt").textContent=`Wörter ${DS.size}/${ORDER.length} · ${pts} P.`;$("pb").style.width=DS.size/ORDER.length*100+"%"}
+let tm;function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(tm);tm=setTimeout(()=>e.style.opacity=0,2200)}
+function disc(k){if(DS.has(k))return;DS.add(k);ls.set("wo_d",JSON.stringify([...DS]));toast(`Neu entdeckt: ${V[k][0]} ${V[k][1]} ✓`);prog()}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function wo(it){const [a,w]=V[it.k],c=Math.cos(it.ry),s=Math.sin(it.ry),dx=P.x-it.x,dz=P.z-it.z,lx=dx*c-dz*s,lz=dx*s+dz*c,ax=Math.abs(lx)/(it.w/2),az=Math.abs(lz)/(it.d/2);
+ const pre=ax<1&&az<1?"auf":az>ax?(lz>0?"vor":"hinter"):"neben";
+ return `<p><b>Wo?</b> Ich stehe ${pre} ${DAT[a]} ${w}. <small>(Dativ)</small><br><b>Wohin?</b> Ich gehe ${pre} ${AKK[a]} ${w}. <small>(Akkusativ)</small></p>`}
+function show(k,it){const [a,w,d,e]=V[k];$("card").hidden=false;$("card").innerHTML=`<button class="b x" id="cx">✕</button><b style="color:${AC[a]};font-size:19px">${cap(a)} ${w}</b> <button class="b" id="sp">🔊</button><p>${d}</p><p><i>${e}</i></p>${it?wo(it):""}`;
+ $("cx").onclick=()=>$("card").hidden=true;$("sp").onclick=()=>speak(`${a} ${w}. ${e}`)}
+let lastNear=null,lastRoom=null;
+// Quiz
+const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const PQ=[["Das Buch liegt auf ___ Tisch.","dem","den",0],["Ich lege das Buch auf ___ Tisch.","den","dem",1],["Die Lampe steht neben ___ Sofa.","dem","das",0],["Ich stelle die Lampe neben ___ Sofa.","das","dem",1],["Der Stuhl steht vor ___ Schreibtisch.","dem","den",0],["Ich stelle den Stuhl vor ___ Schreibtisch.","den","dem",1],["Die Jacke hängt in ___ Schrank.","dem","den",0],["Ich hänge die Jacke in ___ Schrank.","den","dem",1],["Die Milch steht in ___ Kühlschrank.","dem","den",0],["Ich stelle die Milch in ___ Kühlschrank.","den","dem",1],["Das Bild hängt über ___ Sofa.","dem","das",0],["Ich hänge das Bild über ___ Sofa.","das","dem",1],["Die Katze liegt unter ___ Bett.","dem","das",0],["Die Katze läuft unter ___ Bett.","das","dem",1],["Die Tasse steht neben ___ Kaffeemaschine.","der","die",0],["Ich stelle die Tasse neben ___ Kaffeemaschine.","die","der",1]];
+let qz=null;
+function mkQ(t){if(t=="a")return sh(ORDER).slice(0,8).map(k=>({q:`Welcher Artikel passt? ___ ${V[k][1]}`,o:["der","die","das"],a:V[k][0],e:`Richtig: ${V[k][0]} ${V[k][1]}. Der Artikel gehört fest zum Wort – lerne immer Artikel und Wort zusammen. Beispiel: ${V[k][3]}`}));
+ if(t=="w")return sh(ORDER).slice(0,8).map(k=>({q:`Welches Wort ist gemeint? „${V[k][2]}“`,o:sh([k,...sh(ORDER.filter(x=>x!=k)).slice(0,3)]).map(x=>V[x][0]+" "+V[x][1]),a:V[k][0]+" "+V[k][1],e:`„${V[k][2]}“ beschreibt: ${V[k][0]} ${V[k][1]}. Beispiel: ${V[k][3]}`}));
+ return sh(PQ).slice(0,8).map(p=>({q:p[0],o:sh([p[1],p[2]]),a:p[1],e:`${p[3]?"Wohin? (Bewegung) → Akkusativ: den / die / das":"Wo? (Ort) → Dativ: dem / der / dem"}. Richtig: ${p[0].replace("___",p[1])}`}))}
+function qStep(){const mc=$("mc"),q=qz.l[qz.i];if(!q){mc.querySelector("#qb").innerHTML=`${summ(qz.w,qz.s,qz.l.length)}<button class="b" id="qa">Nochmal</button>`;$("qa").onclick=()=>startQ(qz.t);return}
+ const b=mc.querySelector("#qb");b.innerHTML=`<p>Frage ${qz.i+1}/${qz.l.length}</p><h3>${q.q}</h3>`+q.o.map((o,n)=>`<button class="b o" data-n="${n}">${o}</button>`).join("")+`<p id="qe"></p>`;
+ b.querySelectorAll(".o").forEach(x=>x.onclick=()=>{if(qz.d)return;qz.d=1;const r=x.textContent==q.a;x.classList.add(r?"ok":"no");if(r){qz.s++;pts++;ls.set("wo_p",pts);prog()}else{qz.w.push({q:q.q,g:x.textContent,a:q.a,e:q.e});b.querySelectorAll(".o").forEach(y=>{if(y.textContent==q.a)y.classList.add("ok")})}
+  $("qe").innerHTML=(r?"✓ Richtig! ":"✗ Leider falsch. ")+q.e+`<br><button class="b" id="qn">Weiter →</button>`;$("qn").onclick=()=>{qz.i++;qz.d=0;qStep()}})}
+function startQ(t){qz={t,l:mkQ(t),i:0,s:0,d:0,w:[]};qStep()}
+const TABS=[["o","Ort-Quiz"],["k","Wohin?-Aufgabe"],["x","Schreiben"],["t","Teilen"],["v","Wortschatz"],["a","Artikel"],["w","Wortquiz"],["p","Präpositionen"],["h","Hilfe"]];
+function openM(t){$("modal").hidden=false;const mc=$("mc");let body="";
+ if(t=="v")body=`<h3>Meine Wörter (${DS.size}/${ORDER.length})</h3>`+ORDER.map(k=>DS.has(k)?`<span class="chip" data-k="${k}" style="background:${AC[V[k][0]]}">${V[k][0]} ${V[k][1]}</span>`:`<span class="chip" style="background:#8a949e">🔒 ???</span>`).join("")+`<p>Laufe durch die Wohnung oder tippe auf Möbel, um Wörter zu entdecken. Tippe ein Wort an, um es zu hören.</p>`;
+ else if(t=="h")body=`<h3>So funktioniert es</h3><p><b>Bewegen:</b> W A S D oder Pfeiltasten. Auf dem Smartphone: Joystick links unten.</p><p><b>Kamera:</b> Maus ziehen oder mit dem Finger auf dem Bildschirm wischen. Mausrad zum Zoomen.</p><p><b>Entdecken:</b> Gehe zu einem Möbelstück oder tippe darauf. Du siehst den Namen, eine Erklärung und einen Beispielsatz.</p><p><b>Wechselpräpositionen:</b> Wo? + Dativ, Wohin? + Akkusativ. Stelle dich vor ein Möbelstück: Die Karte zeigt beide Sätze.</p><p><b>Ort-Quiz:</b> Im Menü „Ort-Quiz“ wählen. Ein Gegenstand leuchtet; sage, wo er ist (auf, unter, neben, vor, hinter).</p><p><b>Lehrkräfte:</b> „Möbel bearbeiten“ zum Verschieben und Drehen. Mit „Speichern“ bleibt die Anordnung erhalten.</p><button class="b" id="go">Los geht’s!</button>`;
+ else if(t=="t")body=`<h3>Anordnung teilen</h3><p>Lehrkraft: Möbel und Gegenstände anordnen, dann den Code kopieren und an die Klasse senden.</p><textarea id="tc" readonly rows=4 style="width:100%;box-sizing:border-box"></textarea><button class="b" id="tk">📋 Code kopieren</button><hr><p>Code der Lehrkraft einfügen:</p><textarea id="ti" rows=3 style="width:100%;box-sizing:border-box"></textarea><button class="b" id="tl">Code laden</button><p id="tm"></p>`;
+ else if(t=="p")body=`<h3>Wechselpräpositionen</h3><p><b>Wo?</b> → Dativ: <b>dem</b> (der/das), <b>der</b> (die)<br><b>Wohin?</b> → Akkusativ: <b>den</b> (der), <b>die</b> (die), <b>das</b> (das)</p><p>Das Buch <b>liegt</b> auf dem Tisch. Ich <b>lege</b> das Buch auf den Tisch.</p><div id="qb"></div>`;
+ else body=`<h3>${t=="a"?"Artikel-Quiz":"Wortquiz"}</h3><div id="qb"></div>`;
+ mc.innerHTML=`<div class="tabs">`+TABS.map(x=>`<button class="b ${x[0]==t?"on":""}" data-t="${x[0]}">${x[1]}</button>`).join("")+`<button class="b" id="mx">✕</button></div>`+body;
+ mc.querySelectorAll("[data-t]").forEach(x=>x.onclick=()=>openM(x.dataset.t));$("mx").onclick=()=>$("modal").hidden=true;
+ mc.querySelectorAll(".chip[data-k]").forEach(x=>x.onclick=()=>{const v=V[x.dataset.k];speak(v[0]+" "+v[1])});
+ if(t=="h")$("go").onclick=()=>$("modal").hidden=true;if("awp".includes(t))startQ(t);if(t=="o"){$("modal").hidden=true;ortStop();SS={n:0,s:0,w:[]};ortNext()}if(t=="k"){$("modal").hidden=true;ortStop();SS={n:0,s:0,w:[]};tkNext()}if(t=="x"){$("modal").hidden=true;ortStop();SS={n:0,s:0,w:[]};wrNext()}if(t=="t")shareInit()}
+$("bm").onclick=()=>openM("v");
+let labs=true;$("bl").onclick=()=>{labs=!labs;$("bl").classList.toggle("on",!labs)};
+// ---------- Bearbeiten ----------
+function setEdit(v){edit=v;$("edit").hidden=!v;$("be").classList.toggle("on",v);hl(selIt,0);selIt=null;if(v){ortStop();snap=lay();hl(hot,0);hot=null;$("card").hidden=true;toast("Möbel antippen und ziehen")}}
+$("be").onclick=()=>edit?($("ba").click()):setEdit(true);
+$("bs").onclick=()=>{ls.set("wo_l"+cur,JSON.stringify(lay()));setEdit(false);toast("Gespeichert ✓")};
+$("ba").onclick=()=>{apply(snap);setEdit(false)};
+$("bz").onclick=()=>{apply(DEF.map(d=>[d[1],d[2],d[3]]));ls.del("wo_l"+cur);toast("Ursprüngliche Anordnung")};
+const rot=()=>{if(selIt)tryPlace(selIt,selIt.x,selIt.z,selIt.ry+PI/12)};$("br").onclick=rot;
+document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{if(!selIt)return;const [a,c]=b.dataset.n.split(",").map(Number);tryPlace(selIt,selIt.x+a*.05,selIt.z+c*.05,selIt.ry)});
+// ---------- Schleife ----------
+function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener("resize",resize);resize();
+let last=performance.now();
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
+ const ix=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+joy.x,iz=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0)+joy.y;let l=Math.hypot(ix,iz),mv=false;
+ if(l>.08){const n=l>1?1/l:1,s=Math.sin(yaw),c=Math.cos(yaw),dx=(ix*c+iz*s)*n*SP*dt,dz=(-ix*s+iz*c)*n*SP*dt;
+  if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz;tf=Math.atan2(dx,dz);mv=true}
+ const da=((tf-P.f+PI)%(2*PI)+2*PI)%(2*PI)-PI;P.f+=da*Math.min(1,dt*12);
+ walk=mv?walk+dt*9:0;LG[0].rotation.x=Math.sin(walk)*.6;LG[1].rotation.x=-Math.sin(walk)*.6;
+ pl.position.set(P.x,Math.abs(Math.sin(walk))*.03,P.z);pl.rotation.y=P.f;
+ const tx=P.x+Math.sin(yaw)*Math.cos(pitch)*dist,ty=Math.sin(pitch)*dist+.6,tz=P.z+Math.cos(yaw)*Math.cos(pitch)*dist;
+ cam.position.lerp(new THREE.Vector3(tx,ty,tz),1-Math.exp(-9*dt));cam.lookAt(P.x,1,P.z);
+ if(!edit){let near=null,nd=1.6;IT.forEach(i=>{const d=dstTo(i);if(d<nd){nd=d;near=i}});
+  if(near&&near.k!=lastNear){lastNear=near.k;disc(near.k);if(!ORT&&!TK)show(near.k,near)}if(!near)lastNear=null;
+  const tgt=pin&&t<pinT?pin:near;if(tgt!==hot){hl(hot,0);hot=tgt;hl(hot,1)}
+  const rm=roomAt(P.x,P.z);if(rm!=lastRoom){lastRoom=rm;if(rm&&V[rm]){disc(rm);toast(`Du bist ${rm=="balkon"?"auf dem":"in "+(V[rm][0]=="das"?"dem":"der")} ${rm=="balkon"?"Balkon":V[rm][1]}`)}}}
+ LB.forEach(s=>{const p=s.parent&&s.parent.isGroup?s.parent.position:s.position;s.visible=labs&&!HIDE&&Math.hypot(p.x-P.x,p.z-P.z)<9});
+ const q=ORT||(TK&&TK.it);AR.visible=!!q;if(q)AR.position.set(q.x,(q.y||0)+q.h+.5+Math.sin(t/200)*.08,q.z);R.render(scene,cam)}
+const APT=[
+{n:"Gemütliche Altbauwohnung",o:"Leipzig-Plagwitz",z:"2 Zimmer",m:144,k:1190,nk:310,s:1,hue:30,wall:0xf3efe8,rug:[0xb85c4a,0xd9a77e],f:["Altbau, Baujahr 1912","3. Etage, kein Aufzug","Dielenboden in allen Zimmern","Einbauküche mit Herd und Kühlschrank","Tageslichtbad mit Badewanne","Balkon zum Innenhof","Gasheizung","Haustiere erlaubt · frei ab 01.01."]},
+{n:"Moderne Neubauwohnung",o:"Berlin-Prenzlauer Berg",z:"2 Zimmer",m:207,k:1980,nk:420,s:1.2,hue:40,wall:0xe9eef2,rug:[0x6b7785,0xaeb8c2],f:["Neubau, Baujahr 2019","2. Etage mit Aufzug","Fußbodenheizung und Parkett","Einbauküche mit Spülmaschine","Bad mit Dusche und Badewanne","Südbalkon","Keller und Fahrradraum","Energieklasse A · frei ab 01.03."]},
+{n:"Großzügiges Penthouse",o:"München-Schwabing",z:"2 Zimmer",m:282,k:3190,nk:560,s:1.4,hue:24,wall:0xf6ead7,rug:[0x4f7a5a,0xa9c7a4],f:["Saniert, Baujahr 1975","5. Etage mit Aufzug","Parkettboden","Einbauküche mit Spülmaschine","Bad mit Dusche und Gäste-WC","Großer Balkon","Stellplatz in der Tiefgarage","Fernwärme · frei ab sofort"]}];
+const fm=n=>n.toLocaleString("de-DE");let cur=+ls.get("wo_a")||0;if(cur<0||cur>2)cur=0;
+function pickApt(i){const a=APT[i];if(a.s!=S){ls.set("wo_a",i);ls.set("wo_go","1");try{location.reload()}catch(e){toast("Bitte Seite neu laden")}return}cur=i;ls.set("wo_a",i);if(edit)setEdit(false);WM.color.setHex(a.wall);HUE=a.hue;FL.forEach(([f,t,w,d])=>{if(t=="p"){f.material.map=tex("p",w,d);f.material.needsUpdate=true}});
+ IT.find(x=>x.k=="teppich").g.children.forEach((m,n)=>{if(m.isMesh)m.material.color.setHex(a.rug[n]||a.rug[0])});
+ apply(DEF.map(d=>[d[1],d[2],d[3]]));try{const s=JSON.parse(ls.get("wo_l"+i)||"null");if(s&&s.length==IT.length)apply(s)}catch(e){}
+ P.x=2.5*S;P.z=6*S;P.f=tf=PI/2;yaw=-PI/2;$("card").hidden=true;lastNear=null;lastRoom=null;toast(a.n)}
+function openApt(){$("modal").hidden=false;$("mc").innerHTML=`<button class="b" id="mx2" style="float:right">✕</button><h3 style="margin:0 0 4px">Wähle deine Wohnung</h3><small>Beispielangebote zum Üben</small>`+APT.map((a,i)=>`<div class="ap"><b>${a.n}</b><div>${a.o} · ${a.z}</div><div class="big">${a.m} m² <span>Wohnfläche</span></div><div>Kaltmiete: <b>${fm(a.k)} €</b><br>Nebenkosten: ${fm(a.nk)} €<br>Warmmiete: <b>${fm(a.k+a.nk)} €</b><br>Kaution: ${fm(a.k*3)} €</div><ul>${a.f.map(x=>`<li>${x}</li>`).join("")}</ul><button class="b on" data-i="${i}">Besichtigen →</button></div>`).join("");
+ $("mx2").onclick=()=>$("modal").hidden=true;$("mc").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{pickApt(+b.dataset.i);$("modal").hidden=true;if(!ls.get("wo_t")){ls.set("wo_t","1");openM("h")}})}
+$("bw").onclick=openApt;
+let ORT=null,TK=null,HIDE=false;
+const LVT=["⬇ Unten","⬆ Oben","📥 Innen"];$("bv").onclick=()=>{LV=(LV+1)%3;$("bv").textContent=LVT[LV];if(selIt&&selIt.sm)tryPlace(selIt,selIt.x,selIt.z,selIt.ry)};
+function rel(it){if(it.y>.01){const f=surf(it.x,it.z)[1];return f&&{p:f.k=="regal"&&it.y<1.7?"in":"auf",f}}
+ let f=IT.find(o=>!o.sm&&UNDER.includes(o.k)&&it.x>=o.bb[0]&&it.x<=o.bb[2]&&it.z>=o.bb[1]&&it.z<=o.bb[3]);if(f)return{p:"unter",f};
+ let bd=1.3;f=null;IT.forEach(o=>{if(o.sm||o.k=="teppich")return;const b=o.bb,d=Math.hypot(it.x-Math.max(b[0],Math.min(it.x,b[2])),it.z-Math.max(b[1],Math.min(it.z,b[3])));if(d<bd){bd=d;f=o}});if(!f)return null;
+ const c=Math.cos(f.ry),s=Math.sin(f.ry),dx=it.x-f.x,dz=it.z-f.z,lx=dx*c-dz*s,lz=dx*s+dz*c,ax=Math.abs(lx)/(f.w/2),az=Math.abs(lz)/(f.d/2);return{p:az>ax?(lz>0?"vor":"hinter"):"neben",f}}
+function face(it){const rm=roomAt(it.x,it.z);for(const q of[1.8,2.4,1.2])for(let n=0;n<8;n++){const a=n*PI/4,px=it.x+Math.cos(a)*q,pz=it.z+Math.sin(a)*q;if(!hit(px,pz)&&roomAt(px,pz)==rm){P.x=px;P.z=pz;tf=P.f=Math.atan2(it.x-px,it.z-pz);yaw=Math.atan2(px-it.x,pz-it.z);return}}}
+function ortStop(){ORT=null;TK=null;HIDE=false;pinT=0;$("ort").hidden=true}
+const inb=(o,x,z)=>x>=o.bb[0]&&x<=o.bb[2]&&z>=o.bb[1]&&z<=o.bb[3],rnd=a=>a[Math.floor(Math.random()*a.length)];
+const VI={buch:["Lege","lege"],ball:["Lege","lege"],handy:["Lege","lege"],schluessel:["Lege","lege"],kissen:["Lege","lege"],tasse:["Stelle","stelle"],flasche:["Stelle","stelle"],teller:["Stelle","stelle"],rucksack:["Stelle","stelle"],vase:["Stelle","stelle"],katze:["Setze","setze"]};
+const TF={auf:["tisch","schreib","sofa","bett","sessel","regal","herd"],unter:["tisch","schreib","bett","stuhl"],neben:["tisch","sofa","bett","schrank","regal","schreib","sessel","herd","kuehl","lampe"],in:["regal"]};TF.vor=TF.hinter=TF.neben;
+function relF(it,f){const b=f.bb;if(it.y>.01){return surf(it.x,it.z)[1]===f?(f.k=="regal"&&it.y<1.7?"in":"auf"):null}
+ if(inb(f,it.x,it.z))return UNDER.includes(f.k)?"unter":null;
+ if(Math.hypot(it.x-Math.max(b[0],Math.min(it.x,b[2])),it.z-Math.max(b[1],Math.min(it.z,b[3])))>1.3)return null;
+ const c=Math.cos(f.ry),s=Math.sin(f.ry),dx=it.x-f.x,dz=it.z-f.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lz)/(f.d/2)>Math.abs(lx)/(f.w/2)?(lz>0?"vor":"hinter"):"neben"}
+function tkNext(){if(edit)setEdit(false);hl(selIt,0);selIt=null;const it=rnd(IT.filter(i=>i.sm)),p=rnd(["auf","unter","neben","vor","hinter","in"]),f=rnd(IT.filter(o=>!o.sm&&TF[p].includes(o.k)));
+ TK={it,p,f};ORT=null;HIDE=false;LV=p=="unter"?0:p=="in"?2:1;$("bv").textContent=LVT[LV];pin=it;pinT=1e15;face(it);$("card").hidden=true;const [a,w]=V[it.k],[fa,fw]=V[f.k];
+ $("ort").hidden=false;$("ort").innerHTML=`<button class="b x" id="ox">Beenden</button><b>Aufgabe: ${VI[it.k][0]} ${AKK[a]} ${w} ${p} ${AKK[fa]} ${fw}.</b><p id="oe">Ziehe den Gegenstand an die richtige Stelle.</p><button class="b" id="sk">Überspringen</button>`;$("ox").onclick=ortStop;$("sk").onclick=()=>{if(!TK.done){tkBad();TK.done=1;SS.n++}ssGo(tkNext)}}
+function tkCheck(){if(!TK||TK.done)return;const {it,p,f}=TK,ok=relF(it,f)==p,[a,w]=V[it.k],[fa,fw]=V[f.k],r2=rel(it);
+ if(ok){TK.done=1;SS.n++;if(!TK.bad)SS.s++;pts++;ls.set("wo_p",pts);prog();disc(it.k);$("oe").innerHTML=`✓ Richtig!<br>Wohin? <i>Ich ${VI[it.k][1]} ${AKK[a]} ${w} ${p} ${AKK[fa]} ${fw}.</i><br>Wo? <i>${cap(a)} ${w} ${VB[it.k]} ${p} ${DAT[fa]} ${fw}.</i><br><button class="b" id="on">Weiter →</button>`;$("on").onclick=()=>ssGo(tkNext)}
+ else if(tkBad(),1)$("oe").innerHTML=`✗ Noch nicht. Jetzt: <i>${cap(a)} ${w} ${VB[it.k]} ${r2?r2.p+" "+DAT[V[r2.f.k][0]]+" "+V[r2.f.k][1]:"im Raum"}.</i> Versuche es noch einmal.`}
+let SS={n:0,s:0,w:[]};
+const PM={auf:"oben auf der Fläche",unter:"darunter",neben:"an der Seite",vor:"vorne, vor der Vorderseite",hinter:"hinten, hinter dem Möbelstück",in:"innen, im Fach"};
+function summ(w,s,n){return `<h3>Ergebnis: ${s}/${n}</h3>`+(w.length?`<h4>Das war falsch:</h4>`+w.map(x=>`<div class="ap"><b>${x.q}</b><br>✗ Deine Antwort: ${x.g}<br>✓ Richtig: <b>${x.a}</b><br><small>${x.e}</small></div>`).join(""):`<p>Alles richtig! 🎉</p>`)}
+function ssGo(next){if(SS.n>=6)ortSum(next);else next()}
+function ortSum(next){ORT=null;TK=null;HIDE=false;pinT=0;$("ort").hidden=false;$("ort").innerHTML=`<button class="b x" id="ox">Schließen</button>${summ(SS.w,SS.s,SS.n)}<button class="b" id="ag">Nochmal</button>`;$("ox").onclick=ortStop;$("ag").onclick=()=>{SS={n:0,s:0,w:[]};next()}}
+function tkBad(){if(TK.bad)return;TK.bad=1;const {it,p,f}=TK,[a,w]=V[it.k],[fa,fw]=V[f.k],r2=rel(it);SS.w.push({q:`Aufgabe: ${VI[it.k][0]} ${AKK[a]} ${w} ${p} ${AKK[fa]} ${fw}.`,g:r2?`${cap(a)} ${w} ${VB[it.k]} ${r2.p} ${DAT[V[r2.f.k][0]]} ${V[r2.f.k][1]}.`:"an einer anderen Stelle",a:`Ich ${VI[it.k][1]} ${AKK[a]} ${w} ${p} ${AKK[fa]} ${fw}.`,e:`Wohin? → Akkusativ (der→den, die→die, das→das). „${p}“ = ${PM[p]}.`})}
+const nz=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/\s+/g," ").trim();
+function wrNext(){if(edit)setEdit(false);const it=rnd(IT),[a,w]=V[it.k];ORT=it;TK=null;HIDE=true;pin=it;pinT=1e15;face(it);$("card").hidden=true;let done=0;
+ $("ort").hidden=false;$("ort").innerHTML=`<button class="b x" id="ox">Beenden</button><b>Was ist das? Schau auf den gelben Pfeil ⬇ über dem leuchtenden Gegenstand.</b><br>Schreibe Artikel und Wort, zum Beispiel: <i>der Tisch</i><input id="wi" autocomplete="off" autocapitalize="none" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;margin-top:8px"><div class="g"><button class="b" id="wc">Prüfen</button><button class="b" id="wh">Tipp</button><button class="b" id="wz">📍 Zum Gegenstand</button></div><p id="oe"></p>`;
+ $("ox").onclick=ortStop;$("wz").onclick=()=>face(it);$("wh").onclick=()=>{$("oe").textContent=`Tipp: ${a} … (${w.length} Buchstaben). Hilfe: ${V[it.k][2]}`};$("wi").onkeydown=e=>{if(e.key=="Enter")$("wc").click()};
+ $("wc").onclick=()=>{if(done)return ssGo(wrNext);const ok=nz($("wi").value)==nz(a+" "+w);done=1;SS.n++;if(ok){SS.s++;pts++;ls.set("wo_p",pts);prog();disc(it.k)}else SS.w.push({q:`Wie heißt das? (${V[it.k][2]})`,g:$("wi").value||"(leer)",a:`${a} ${w}`,e:`Beispiel: ${V[it.k][3]} Achte auf Artikel und Rechtschreibung.`});$("oe").innerHTML=`${ok?"✓ Richtig!":"✗ Leider falsch."} <b style="color:${AC[a]}">${cap(a)} ${w}</b>`;$("wc").textContent="Weiter →"}}
+function enc(){return btoa([cur,...IT.map(i=>[i.x.toFixed(2),i.z.toFixed(2),Math.round(i.ry*180/PI),(i.y||0).toFixed(2)].join(","))].join(";"))}
+function dec(s){try{const p=atob(s.trim()).split(";"),i=+p[0],L=p.slice(1).map(q=>q.split(",").map(Number));if(!(i>=0&&i<3)||L.length!=IT.length||L.some(a=>a.length!=4||a.some(isNaN)))return 0;return[i,L.map(a=>[a[0],a[1],a[2]*PI/180,a[3]])]}catch(e){return 0}}
+function shareInit(){$("tc").value=enc();$("tk").onclick=()=>{try{navigator.clipboard.writeText($("tc").value).then(()=>toast("Kopiert ✓"),()=>{$("tc").select();toast("Text markieren und kopieren")})}catch(e){$("tc").select();toast("Text markieren und kopieren")}};
+ $("tl").onclick=()=>{const r=dec($("ti").value);if(!r){$("tm").textContent="Ungültiger Code.";return}ls.set("wo_l"+r[0],JSON.stringify(r[1]));if(r[0]!=cur){ls.set("wo_a",r[0]);ls.set("wo_go","1");try{location.reload()}catch(e){}}else{apply(r[1]);$("tm").textContent="Geladen ✓"}}}
+function ortNext(){if(edit)setEdit(false);const sm=IT.filter(i=>i.sm);let it,r=null;for(let n=0;n<12&&!r;n++){it=sm[Math.floor(Math.random()*sm.length)];r=rel(it)}
+ if(!r){toast("Lege zuerst Gegenstände neben oder auf Möbel.");ortStop();return}
+ ORT=it;pin=it;pinT=1e15;face(it);$("card").hidden=true;const [a,w]=V[it.k],vb=VB[it.k],fa=V[r.f.k],ph=p=>`${p} ${DAT[fa[0]]} ${fa[1]}`,ans=ph(r.p),o=sh([ans,...sh(PRE.filter(x=>x!=r.p)).slice(0,3).map(ph)]);let done=0;
+ $("ort").hidden=false;$("ort").innerHTML=`<button class="b x" id="ox">Beenden</button><b>Wo ${vb} ${a} ${w}?</b><div class="g">${o.map(x=>`<button class="b" data-a="${x}">${x}</button>`).join("")}</div><p id="oe"></p>`;
+ $("ox").onclick=ortStop;$("ort").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(done)return;done=1;const ok=b.dataset.a==ans;SS.n++;if(ok)SS.s++;else SS.w.push({q:`Wo ${vb} ${a} ${w}?`,g:b.dataset.a,a:ans,e:`${cap(a)} ${w} ${vb} ${ans}. „${r.p}“ = ${PM[r.p]}. Wo? → Dativ.`});b.classList.add(ok?"ok":"no");if(ok){pts++;ls.set("wo_p",pts);prog();disc(it.k)}else $("ort").querySelectorAll("[data-a]").forEach(y=>{if(y.dataset.a==ans)y.classList.add("ok")});
+  $("oe").innerHTML=`${ok?"✓ Richtig!":"✗ Leider falsch."} <i>${cap(a)} ${w} ${vb} ${ans}.</i> <small>(Wo? → Dativ)</small><br><button class="b" id="on">Weiter →</button>`;$("on").onclick=()=>ssGo(ortNext)})}
+let pinch=0;cv.addEventListener("touchmove",e=>{if(e.touches.length==2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)dist=Math.max(2.5,Math.min(8,dist-(d-pinch)*.02));pinch=d}},{passive:true});cv.addEventListener("touchend",()=>pinch=0);
+prog();pickApt(cur);requestAnimationFrame(loop);if(ls.get("wo_go")){ls.del("wo_go");if(!ls.get("wo_t")){ls.set("wo_t","1");openM("h")}}else openApt()
+</script></body></html>
